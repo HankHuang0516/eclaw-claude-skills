@@ -1,0 +1,47 @@
+# Drop-in GitHub Actions snippet for the i18n strict gate.
+#
+# Copy into .github/workflows/i18n.yml (or merge into an existing CI workflow).
+# Adjust `--i18n-file` and `--scan-dir` to match your project layout.
+
+name: i18n strict check
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'public/**/*.html'
+      - 'public/**/*.js'
+      - 'public/shared/i18n.js'
+      - 'scripts/i18n-check.js'
+      - '.github/workflows/i18n.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/**/*.html'
+      - 'public/**/*.js'
+      - 'public/shared/i18n.js'
+      - 'scripts/i18n-check.js'
+
+jobs:
+  i18n:
+    name: i18n syntax + reference check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate i18n.js syntax
+        run: node --check public/shared/i18n.js
+
+      - name: Strict reference check (hard-fail on missing EN keys)
+        # Every `data-i18n` / `data-i18n-title` / `data-i18n-placeholder`
+        # attribute and every `i18n.t('key')` call under --scan-dir must
+        # resolve in TRANSLATIONS.en. A missing key means the UI renders
+        # the raw key string — the exact "i18n not defined" class of
+        # low-level bug this gate exists to prevent.
+        # Also reports per-locale coverage (warn-only; EN fallback at
+        # runtime keeps missing non-EN keys from breaking the UI).
+        run: node scripts/i18n-check.js --i18n-file public/shared/i18n.js --scan-dir public

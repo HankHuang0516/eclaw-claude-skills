@@ -1,0 +1,9 @@
+{
+  "name": "eclaw-skills",
+  "version": "0.1.0",
+  "description": "Claude Code skills extracted from the EClaw multi-agent platform: talk to the EClaw kanban + chat API, run a strict i18n CI gate, and ship Playwright E2E matrices with locale + viewport coverage.",
+  "author": "Hank Huang",
+  "homepage": "https://github.com/HankHuang0516/eclaw-claude-skills",
+  "repository": "https://github.com/HankHuang0516/eclaw-claude-skills",
+  "license": "MIT"
+}
